@@ -4,9 +4,11 @@
 
 A Windows app that remembers the text, links and pictures you copy. Press **Ctrl+Shift+V** in any app, type what you remember ("that address", "youtube video from yesterday"), and paste it.
 
-## [⬇ Download for Windows](https://github.com/swsumo/clipboard-memory/releases/latest)
+## [⬇ Download for Windows](https://github.com/swsumo/clipboard-memory/releases/latest/download/Clipboard-Memory-Setup.exe)
 
-Get `Clipboard-Memory-Setup-0.1.0.exe` (about 205 MB) and double-click it. It needs 64-bit Windows.
+[See the website](https://swsumo.github.io/clipboard-memory/)
+
+About 205 MB. Double-click it to install. It needs 64-bit Windows.
 
 **Windows may say "Windows protected your PC".** That is because the app is new and not signed yet. Click **More info**, then **Run anyway**.
 

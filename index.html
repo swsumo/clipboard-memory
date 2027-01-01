@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipboard Memory: find anything you ever copied</title>
+<meta name="description" content="A free Windows app that remembers what you copy. Describe it in your own words and paste it again.">
+<meta property="og:title" content="Clipboard Memory">
+<meta property="og:description" content="Find anything you ever copied. Free for Windows.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://swsumo.github.io/clipboard-memory/">
+<meta property="og:image" content="https://swsumo.github.io/clipboard-memory/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://swsumo.github.io/clipboard-memory/">
+<style>
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#eef0f3, #15181e);
+  --sheet: light-dark(#ffffff, #1d2129);
+  --raised: light-dark(#f4f6f8, #272c36);
+  --ink: light-dark(#1b2029, #e8ebf0);
+  --soft: light-dark(#525a68, #a7b0be);
+  --line: light-dark(#d5dae1, #343b48);
+  --marker: #ffdc3d;
+  --wash: light-dark(#fff3b8, #3d3720);
+  --focus: light-dark(#2f5fd0, #8fb0ff);
+  --display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  font: 17px/1.6 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  color: var(--ink); background: var(--ground);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; overflow-x: hidden; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2 { font-family: var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: clamp(2.6rem, 5.4vw, 4.1rem); line-height: 1.16; font-weight: 700; isolation: isolate; }
+h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.15; font-weight: 650; }
+h3 { font-size: 1.05rem; font-weight: 650; }
+a { color: inherit; text-underline-offset: 3px; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.soft { color: var(--soft); }
+
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; }
+.brand { font: 650 1.1rem var(--display); text-decoration: none; }
+.brand b { background: var(--marker); color: #1b2029; padding: 1px 4px; border-radius: 3px; font-weight: inherit; }
+header nav { display: flex; gap: 22px; font-size: 0.95rem; }
+header nav a { text-decoration: none; padding: 6px 0; }
+header nav a:hover { text-decoration: underline; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 56px; align-items: center; padding: 48px 0 104px; }
+.hero h1 mark { color: #1b2029; background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 62% / 100% 72%; position: relative; z-index: -1; padding: 0 0.1em; margin: 0 -0.06em; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hero p.lead { font-size: 1.2rem; line-height: 1.55; margin: 24px 0 30px; max-width: 32em; color: var(--soft); }
+.get { display: inline-block; background: var(--ink); color: var(--sheet); font-weight: 650; text-decoration: none; padding: 14px 24px; border-radius: 9px; border: 0; cursor: pointer; }
+.get:hover { background: light-dark(#39414f, #ffffff); }
+.fine { font-size: 0.92rem; color: var(--soft); margin-top: 12px; }
+.other { display: none; background: var(--wash); padding: 12px 16px; border-radius: 9px; margin-top: 16px; font-size: 0.95rem; max-width: 30em; }
+.other button { border: 0; background: none; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-weight: 600; }
+.not-windows .other { display: block; }
+
+.demo { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px -28px rgb(15 20 30 / 0.45); min-width: 0; }
+.demo input { width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 18px 22px; font-size: 1.15rem; outline-offset: -3px; }
+.tries { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 22px 6px; }
+.tries button { border: 1px solid var(--line); background: var(--raised); border-radius: 7px; padding: 5px 11px; font-size: 0.9rem; cursor: pointer; min-height: 34px; }
+.tries button:hover { border-color: var(--soft); }
+.rows { height: 292px; overflow: auto; padding: 8px 10px; }
+.rows button { display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 7px; padding: 10px 12px; cursor: pointer; line-height: 1.4; font-size: 1rem; }
+.rows button:hover { background: var(--raised); }
+.rows button.first { background: var(--wash); }
+.rows small { display: block; color: var(--soft); font-size: 0.84rem; margin-top: 2px; }
+.rows small b { color: var(--ink); font-weight: 650; }
+.rows p { padding: 40px 20px; text-align: center; color: var(--soft); }
+.demo footer { border-top: 1px solid var(--line); padding: 11px 22px; font-size: 0.87rem; color: var(--soft); min-height: 44px; }
+
+.band { background: var(--sheet); border-block: 1px solid var(--line); padding: 96px 0; }
+.shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 24px 60px -34px rgb(15 20 30 / 0.5); }
+.intro { max-width: 40em; margin-bottom: 40px; }
+.intro p { margin-top: 14px; color: var(--soft); }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 56px; align-items: center; }
+.pair p { margin-top: 14px; color: var(--soft); max-width: 32em; }
+.pair + .pair { margin-top: 104px; }
+.pair.flip { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.pair.flip > :first-child { order: 2; }
+kbd { font: 600 0.86em var(--display); background: var(--raised); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 7px; color: var(--ink); white-space: nowrap; }
+
+section.plain { padding: 104px 0; }
+.more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; padding: 0; list-style: none; margin-top: 36px; }
+.more li { border-top: 1px solid var(--line); padding: 20px 0; }
+.more p { color: var(--soft); margin-top: 4px; }
+.private { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 56px; }
+.private ul { padding: 0; list-style: none; display: grid; gap: 18px; }
+.private li span { color: var(--soft); display: block; }
+.steps { padding: 0; margin: 36px 0 32px; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
+.steps li { counter-increment: s; }
+.steps li::before { content: counter(s); font: 700 1.5rem/1 var(--display); display: inline-block; background: var(--marker); color: #1b2029; padding: 5px 11px; border-radius: 5px; margin-bottom: 14px; }
+.steps p { color: var(--soft); margin-top: 4px; }
+details { border-top: 1px solid var(--line); padding: 16px 0; max-width: 46em; }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { font-weight: 600; cursor: pointer; }
+details p { margin-top: 8px; color: var(--soft); }
+.end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding: 32px 0 48px; color: var(--soft); font-size: 0.93rem; }
+
+@media (max-width: 900px) {
+  .hero, .pair, .pair.flip, .private { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .hero { padding: 24px 0 72px; }
+  .pair.flip > :first-child { order: 0; }
+  .pair + .pair { margin-top: 72px; }
+  .band, section.plain { padding: 72px 0; }
+  .steps, .more { grid-template-columns: minmax(0, 1fr); }
+  .steps { gap: 28px; }
+}
+@media (max-width: 520px) { header nav a:not(:last-child) { display: none; } .hero p.lead { font-size: 1.1rem; } .rows { height: 310px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 mark { animation: sweep 0.9s 0.25s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
+  @keyframes sweep { from { background-size: 0 72%; color: var(--ink); } }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="#top">Clipboard <b>Memory</b></a>
+    <nav aria-label="Page"><a href="#see">See it</a><a href="#privacy">Privacy</a><a href="#install">Download</a></nav>
+  </header>
+
+  <main id="top" class="hero">
+    <div>
+      <h1>Find anything you <mark>ever copied</mark></h1>
+      <p class="lead">Clipboard Memory keeps what you copy on your Windows computer. Later, describe it in your own words and paste it again.</p>
+      <a class="get" data-get href="https://github.com/swsumo/clipboard-memory/releases/latest/download/Clipboard-Memory-Setup.exe">Download for Windows</a>
+      <p class="fine">Free, about 205 MB. No account needed.</p>
+      <div class="other">This app is for Windows computers. Send yourself this page and open it there.<br><button type="button" id="share">Copy the link</button></div>
+    </div>
+    <div class="demo" role="group" aria-label="Try the search with sample clips">
+      <input id="q" type="search" placeholder="Describe what you copied" aria-label="Describe what you copied" autocomplete="off">
+      <div class="tries" id="tries"></div>
+      <div class="rows" id="rows"></div>
+      <footer id="say" role="status"></footer>
+    </div>
+  </main>
+</div>
+
+<div class="band" id="see">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Everything you copy, sorted for you</h2>
+      <p>Links get their real titles. Code, addresses, phone numbers and prices get their own filters. Text inside pictures is read too, so you can search for what a screenshot says.</p>
+    </div>
+    <picture><source srcset="img/main-dark.webp" media="(prefers-color-scheme: dark)"><img class="shot" src="img/main-light.webp" width="2320" height="1480" alt="The main window: a list of copied text, links, code and a screenshot of a plant market poster, with the poster open on the right."></picture>
+  </div>
+</div>
+
+<section class="plain">
+  <div class="wrap">
+    <div class="pair">
+      <div>
+        <h2>It looks for what you mean</h2>
+        <p>Press <kbd>Ctrl + Shift + V</kbd> in any app and type what you remember. Here, “cooking video” finds a roti recipe on YouTube, though neither word is in its title.</p>
+      </div>
+      <picture><source srcset="img/search-dark.webp" media="(prefers-color-scheme: dark)"><img class="shot" loading="lazy" src="img/search-light.webp" width="1400" height="880" alt="The search box with “cooking video” typed in. The first result is How to make soft rotis at home, a YouTube video."></picture>
+    </div>
+    <div class="pair flip">
+      <div>
+        <h2>Paste several things in one go</h2>
+        <p>Pick clips in the order you want them with <kbd>Shift + Enter</kbd>, then press <kbd>Enter</kbd>. They land together, one under the other.</p>
+      </div>
+      <picture><source srcset="img/several-dark.webp" media="(prefers-color-scheme: dark)"><img class="shot" loading="lazy" src="img/several-light.webp" width="1400" height="880" alt="Three clips picked in the search box, numbered one to three in the order they will be pasted."></picture>
+    </div>
+    <div class="pair">
+      <div>
+        <h2>A locked place for logins</h2>
+        <p>Passwords and access keys sit behind a code only you know. Nothing goes in unless you add it, and a copied password clears itself after 30 seconds.</p>
+      </div>
+      <picture><source srcset="img/passwords-dark.webp" media="(prefers-color-scheme: dark)"><img class="shot" loading="lazy" src="img/passwords-light.webp" width="1800" height="1280" alt="The Passwords page with sample entries and buttons to copy, paste, show or edit each one."></picture>
+    </div>
+    <ul class="more" aria-label="Also in the app" style="margin-top:96px">
+      <li><h3>Edit before you paste</h3><p>Fix a word first. The saved clip stays as it was.</p></li>
+      <li><h3>Get reminded</h3><p>“Show me this link tomorrow at 9.”</p></li>
+      <li><h3>Make your own filters</h3><p>Name one “Work”, add a few words, and matching clips join it.</p></li>
+      <li><h3>Read QR codes</h3><p>Copy a picture of one and open its link.</p></li>
+    </ul>
+  </div>
+</section>
+
+<div class="band" id="privacy">
+  <div class="wrap private">
+    <h2>Your clips stay on your computer</h2>
+    <ul>
+      <li><b>Saved encrypted, never uploaded</b><span>Search and picture reading run on your own computer.</span></li>
+      <li><b>One reason to go online</b><span>To get the title of a link you copied, the app asks that website or YouTube. You can turn this off.</span></li>
+      <li><b>Secrets are skipped</b><span>Things that look like passwords or keys are not kept in your clips. No app catches every one, so you can also pause saving or leave out any app you choose.</span></li>
+    </ul>
+  </div>
+</div>
+
+<section class="plain" id="install">
+  <div class="wrap">
+    <h2>Get it running</h2>
+    <ol class="steps">
+      <li><h3>Download and open it</h3><p>Double-click the file. It installs without an admin password.</p></li>
+      <li><h3>Allow it if Windows asks</h3><p>Windows may warn you because the app is new and not signed yet. Choose <b>More info</b>, then <b>Run anyway</b>.</p></li>
+      <li><h3>Copy a few things</h3><p>Then press <kbd>Ctrl + Shift + V</kbd> and describe one of them.</p></li>
+    </ol>
+    <a class="get" data-get href="https://github.com/swsumo/clipboard-memory/releases/latest/download/Clipboard-Memory-Setup.exe">Download for Windows</a>
+    <div class="other">This app is for Windows computers. Open this page on one to download it.</div>
+
+    <h2 style="margin:96px 0 28px">Good to know</h2>
+    <details><summary>Is it really free?</summary><p>Yes, this early version has everything unlocked. Some features may become paid later.</p></details>
+    <details><summary>Should I keep all my passwords in it?</summary><p>Not as the only place, yet. The Passwords section is encrypted, but no outside security expert has checked it so far.</p></details>
+    <details><summary>Does it update itself?</summary><p>No. Come back here for the newest version and install it over the old one.</p></details>
+    <details><summary>What happens to my clips if I remove the app?</summary><p>They stay on your computer. To erase them, open Privacy in the app and choose Delete everything before you remove it.</p></details>
+    <details><summary>Does it work on a Mac or a phone?</summary><p>No, only on 64-bit Windows.</p></details>
+  </div>
+</section>
+
+<div class="wrap end"><span>Clipboard Memory, made by Swapnil</span><a href="https://github.com/swsumo/clipboard-memory/issues">Report a problem</a></div>
+
+<script>
+// A small stand-in for the app's search, for these sample clips only.
+const clips = [
+  ['B-204, Green Park Apartments, Station Road, Pune', 'Address', 'WhatsApp, today', 'address where friend live lives house home flat place visit location stay pune'],
+  ['How to make soft rotis at home', 'YouTube video', 'Chrome, today', 'youtube video cooking recipe food bread kitchen watch dinner roti chapati cook'],
+  ['Team lunch is moved to Friday at 1:30. Same place.', 'Text', 'Slack, today', 'lunch when time office meeting eat food plan work friday'],
+  ['Sunday Plant Market', 'Screenshot', 'Chrome, yesterday', 'picture image photo screenshot poster event plants garden weekend market sunday flowers'],
+  ['const total = items.reduce((sum, i) => sum + i.price, 0)', 'Code', 'VS Code, yesterday', 'code javascript add up sum total function programming price script'],
+  ['Milk, eggs, brown bread, coriander, tomatoes', 'Text', 'Notepad, yesterday', 'shopping list buy groceries things store food vegetables market'],
+  ['Lemon rice in 15 minutes', 'Link', 'Chrome, yesterday', 'recipe cooking food quick dinner rice link website cook']
+]
+const tries = ['cooking video', 'where my friend lives', 'things to buy', 'that plant poster']
+const skip = new Set('the a an of to i my me that this is was in on at for from and it what some about copied'.split(' '))
+const $ = (id) => document.getElementById(id)
+const q = $('q'), rows = $('rows'), say = $('say')
+function find(text) {
+  const words = text.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.filter((w) => !skip.has(w)) ?? []
+  if (!words.length) return clips
+  const scored = clips.map((c) => {
+    const all = (c[0] + ' ' + c[1] + ' ' + c[2] + ' ' + c[3]).toLowerCase().match(/[\p{L}\p{N}]+/gu)
+    return [words.filter((w) => all.some((a) => a.startsWith(w) || w === a + 's')).length, c]
+  }).filter(([n]) => n)
+  const best = Math.max(...scored.map(([n]) => n))
+  return scored.filter(([n]) => n >= best / 2).sort((a, b) => b[0] - a[0]).map(([, c]) => c)
+}
+function draw() {
+  const found = find(q.value)
+  rows.replaceChildren(...found.map(([title, kind, from], i) => {
+    const b = document.createElement('button'), s = document.createElement('small'), k = document.createElement('b')
+    b.type = 'button'
+    k.textContent = kind
+    s.append(k, '  ' + from)
+    b.append(title, s)
+    if (!i) b.className = 'first'
+    b.onclick = () => { say.textContent = 'In the app, this pastes straight into what you were typing.' }
+    return b
+  }))
+  rows.scrollTop = 0
+  if (!found.length) {
+    const p = document.createElement('p')
+    p.textContent = 'None of these seven sample clips fit. Try one of the suggestions.'
+    rows.append(p)
+  }
+  say.textContent = q.value.trim() ? (found.length === 1 ? '1 clip found' : found.length + ' clips found') : 'Sample clips. Type something, or pick a suggestion.'
+}
+for (const t of tries) {
+  const b = document.createElement('button')
+  b.type = 'button'; b.textContent = t
+  b.onclick = () => { q.value = t; draw() }
+  $('tries').append(b)
+}
+q.oninput = draw
+draw()
+if (!/Windows NT/.test(navigator.userAgent)) document.documentElement.classList.add('not-windows')
+$('share').onclick = async (e) => {
+  try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Link copied' } catch { e.target.textContent = location.href }
+}
+</script>
+</body>
+</html>
