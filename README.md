@@ -6,7 +6,7 @@ A Windows app that remembers the text, links and pictures you copy. Press **Ctrl
 
 ## [⬇ Download for Windows](https://github.com/swsumo/clipboard-memory/releases/latest/download/Clipboard-Memory-Setup.exe)
 
-[See the website](https://swsumo.github.io/clipboard-memory/)
+[See the website](https://swsumo.github.io/clipboard-memory/) · [See what's new](CHANGELOG.md)
 
 About 205 MB. Double-click it to install. It needs 64-bit Windows.
 
